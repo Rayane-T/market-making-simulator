@@ -205,4 +205,6 @@ def replay(
         ((r.bid + r.ask) / 2)[before],
         np.zeros(len(first)),
         *fill_columns,
+        # A recording has no outside trader.
+        *np.empty((4, 0)),
     )
