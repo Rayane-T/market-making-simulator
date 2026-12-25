@@ -37,6 +37,27 @@ book.submit(2, mms.Side.BUY, mms.OrderType.MARKET, price=0, quantity=3)
 For large simulations, `OrderBook.process` applies a NumPy array of requests in
 one call and returns the events as an array. See `help(mms.OrderBook.process)`.
 
+## Simulate a market
+
+```python
+from mms.sim.accounting import split_profit
+from mms.sim.market import MarketParams, simulate
+from mms.sim.strategies import FixedSpread
+
+params = MarketParams(...)  # See the comments on each field.
+result = simulate(params, seed=1, duration=3600, strategy=FixedSpread(half_spread=2))
+split_profit(result)
+# Profit(spread=..., adverse_selection=..., inventory=..., total=..., ...)
+```
+
+A hidden fair value moves at random. Other market makers follow it with a delay,
+informed traders take quotes that are out of date, and noise traders trade for no
+reason related to the price. The strategy trades in the same order book, sees only
+public information, and has a delay of its own.
+
+The same seed gives every strategy the same fair value and the same traders, so
+results can be compared pair by pair.
+
 ## Benchmark
 
 ```sh
