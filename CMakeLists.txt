@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 project(market_making_simulator VERSION 0.1.0 LANGUAGES CXX)
 
 option(MMS_BUILD_TESTS "Build the unit tests" ${PROJECT_IS_TOP_LEVEL})
+option(MMS_BUILD_PYTHON "Build the Python bindings" OFF)
 option(MMS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 option(MMS_SANITIZE "Build with address and undefined-behaviour sanitizers" OFF)
 
@@ -24,6 +25,11 @@ add_library(mms::engine ALIAS mms_engine)
 target_include_directories(mms_engine PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_compile_features(mms_engine PUBLIC cxx_std_20)
 target_link_libraries(mms_engine PRIVATE mms_build_flags)
+set_target_properties(mms_engine PROPERTIES POSITION_INDEPENDENT_CODE ${MMS_BUILD_PYTHON})
+
+if(MMS_BUILD_PYTHON)
+  add_subdirectory(python)
+endif()
 
 if(MMS_BUILD_TESTS)
   enable_testing()

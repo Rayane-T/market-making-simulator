@@ -1,0 +1,28 @@
+[build-system]
+requires = ["scikit-build-core>=1.2", "pybind11>=3.1"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "market-making-simulator"
+version = "0.1.0"
+description = "A market-making simulator built around a C++20 matching engine"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=9"]
+
+[tool.scikit-build]
+minimum-version = "1.2"
+cmake.build-type = "Release"
+wheel.packages = ["python/mms"]
+
+[tool.scikit-build.cmake.define]
+MMS_BUILD_PYTHON = true
+MMS_BUILD_TESTS = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
