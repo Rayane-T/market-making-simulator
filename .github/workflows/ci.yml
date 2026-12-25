@@ -33,6 +33,24 @@ jobs:
       - name: Test
         run: ctest --preset ${{ matrix.preset }}
 
+  python:
+    name: python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install -Ccmake.define.MMS_WARNINGS_AS_ERRORS=ON '.[test]'
+      - name: Test
+        run: python -m pytest
+
   format:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
