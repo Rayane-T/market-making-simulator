@@ -1,0 +1,267 @@
+{
+ "risk aversion 0.01, margin 0.0": {
+  "mid": {
+   "profit": {
+    "mean": -5193.8875,
+    "error": 114.42809533703044
+   },
+   "deviation": 1167.6336258880656,
+   "adverse selection": -10275.91,
+   "fills": 280.2725,
+   "gain": {
+    "mean": 0.0,
+    "error": 0.0
+   }
+  },
+  "order flow": {
+   "profit": {
+    "mean": -4557.12125,
+    "error": 104.90209615074784
+   },
+   "deviation": 1070.4295525586515,
+   "adverse selection": -9092.96125,
+   "fills": 249.3875,
+   "gain": {
+    "mean": 636.76625,
+    "error": 67.24293557587367
+   }
+  },
+  "filter": {
+   "profit": {
+    "mean": -4421.92375,
+    "error": 103.96941228935427
+   },
+   "deviation": 1060.9123702995334,
+   "adverse selection": -9012.31125,
+   "fills": 248.965,
+   "gain": {
+    "mean": 771.96375,
+    "error": 69.29771652269932
+   }
+  },
+  "filter minus order flow": {
+   "mean": 135.1975,
+   "error": 68.40017508741441
+  }
+ },
+ "risk aversion 0.03, margin 4.0": {
+  "mid": {
+   "profit": {
+    "mean": 123.70375,
+    "error": 54.88683864066466
+   },
+   "deviation": 560.0697820475986,
+   "adverse selection": -1576.07125,
+   "fills": 38.3225,
+   "gain": {
+    "mean": 0.0,
+    "error": 0.0
+   }
+  },
+  "order flow": {
+   "profit": {
+    "mean": 140.1775,
+    "error": 54.22976543510807
+   },
+   "deviation": 553.3649534194701,
+   "adverse selection": -1436.47875,
+   "fills": 35.1625,
+   "gain": {
+    "mean": 16.47375,
+    "error": 49.279191711096395
+   }
+  },
+  "filter": {
+   "profit": {
+    "mean": 188.88625,
+    "error": 58.51676572378788
+   },
+   "deviation": 597.1098543243661,
+   "adverse selection": -1404.90875,
+   "fills": 35.54,
+   "gain": {
+    "mean": 65.1825,
+    "error": 52.638694170988344
+   }
+  },
+  "filter, margin follows the flow": {
+   "profit": {
+    "mean": 94.665,
+    "error": 59.08591650714935
+   },
+   "deviation": 602.917515379075,
+   "adverse selection": -1636.87,
+   "fills": 41.335,
+   "gain": {
+    "mean": -29.03875,
+    "error": 55.365324908846596
+   }
+  },
+  "filter minus order flow": {
+   "mean": 48.70875,
+   "error": 55.71465880311088
+  }
+ },
+ "risk aversion 0.03, margin 6.0": {
+  "mid": {
+   "profit": {
+    "mean": 375.66125,
+    "error": 55.823598232939766
+   },
+   "deviation": 569.6285533973445,
+   "adverse selection": -884.46125,
+   "fills": 22.18,
+   "gain": {
+    "mean": 0.0,
+    "error": 0.0
+   }
+  },
+  "order flow": {
+   "profit": {
+    "mean": 396.625,
+    "error": 54.805374975709
+   },
+   "deviation": 559.2385201602959,
+   "adverse selection": -775.1475,
+   "fills": 20.6625,
+   "gain": {
+    "mean": 20.96375,
+    "error": 48.20401964163644
+   }
+  },
+  "filter": {
+   "profit": {
+    "mean": 446.92625,
+    "error": 54.321585454093295
+   },
+   "deviation": 554.3018923887071,
+   "adverse selection": -785.2725,
+   "fills": 21.18,
+   "gain": {
+    "mean": 71.265,
+    "error": 50.81064876794675
+   }
+  },
+  "filter minus order flow": {
+   "mean": 50.30125,
+   "error": 52.923356948290646
+  }
+ },
+ "risk aversion 0.03, margin 8.0": {
+  "mid": {
+   "profit": {
+    "mean": 449.5225,
+    "error": 59.52229545572627
+   },
+   "deviation": 607.3703617931252,
+   "adverse selection": -475.1575,
+   "fills": 13.2875,
+   "gain": {
+    "mean": 0.0,
+    "error": 0.0
+   }
+  },
+  "order flow": {
+   "profit": {
+    "mean": 459.03375,
+    "error": 56.158637711816525
+   },
+   "deviation": 573.0473235899645,
+   "adverse selection": -422.2425,
+   "fills": 12.2775,
+   "gain": {
+    "mean": 9.51125,
+    "error": 42.179966783434324
+   }
+  },
+  "filter": {
+   "profit": {
+    "mean": 492.68875,
+    "error": 55.90613957796828
+   },
+   "deviation": 570.4708120200845,
+   "adverse selection": -396.50875,
+   "fills": 12.7275,
+   "gain": {
+    "mean": 43.16625,
+    "error": 47.64450172079145
+   }
+  },
+  "filter, margin follows the flow": {
+   "profit": {
+    "mean": 469.155,
+    "error": 57.7842490642016
+   },
+   "deviation": 589.6351945326695,
+   "adverse selection": -599.3225,
+   "fills": 17.105,
+   "gain": {
+    "mean": 19.6325,
+    "error": 57.99202350522313
+   }
+  },
+  "filter minus order flow": {
+   "mean": 33.655,
+   "error": 49.161472357271165
+  }
+ },
+ "each with its tuned settings": {
+  "settings": {
+   "Avellaneda-Stoikov with margin": {
+    "risk_aversion": 0.03,
+    "margin": 6.0
+   },
+   "order flow": {
+    "risk_aversion": 0.03,
+    "margin": 8.0
+   },
+   "filter": {
+    "risk_aversion": 0.03,
+    "margin": 6.0
+   }
+  },
+  "Avellaneda-Stoikov with margin": {
+   "profit": {
+    "mean": 375.66125,
+    "error": 55.823598232939766
+   },
+   "deviation": 569.6285533973445,
+   "adverse selection": -884.46125,
+   "fills": 22.18,
+   "gain": {
+    "mean": 0.0,
+    "error": 0.0
+   }
+  },
+  "order flow": {
+   "profit": {
+    "mean": 459.03375,
+    "error": 56.158637711816525
+   },
+   "deviation": 573.0473235899645,
+   "adverse selection": -422.2425,
+   "fills": 12.2775,
+   "gain": {
+    "mean": 83.3725,
+    "error": 59.59441879945712
+   }
+  },
+  "filter": {
+   "profit": {
+    "mean": 446.92625,
+    "error": 54.321585454093295
+   },
+   "deviation": 554.3018923887071,
+   "adverse selection": -785.2725,
+   "fills": 21.18,
+   "gain": {
+    "mean": 71.265,
+    "error": 50.81064876794675
+   }
+  },
+  "filter minus order flow": {
+   "mean": -12.1075,
+   "error": 56.58221006516466
+  }
+ }
+}

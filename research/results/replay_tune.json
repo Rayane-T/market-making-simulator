@@ -1,0 +1,484 @@
+{
+ "learned": {
+  "volatility": 1.4965852043962278,
+  "decay": 0.5041742899958633,
+  "forecast": [
+   0.3291498728367248,
+   0.0455618343240387,
+   0.0013698400369208804,
+   0.01653722505787917
+  ],
+  "forecast horizon": 5.0
+ },
+ "tuning days": [
+  "2024-02-01",
+  "2024-02-04",
+  "2024-02-07",
+  "2024-02-10",
+  "2024-02-13",
+  "2024-02-16",
+  "2024-02-19",
+  "2024-02-22",
+  "2024-02-25",
+  "2024-02-28"
+ ],
+ "test days": [
+  "2024-03-01",
+  "2024-03-02",
+  "2024-03-03",
+  "2024-03-04",
+  "2024-03-05",
+  "2024-03-06",
+  "2024-03-07",
+  "2024-03-08",
+  "2024-03-09",
+  "2024-03-10",
+  "2024-03-11",
+  "2024-03-12",
+  "2024-03-13",
+  "2024-03-14",
+  "2024-03-15",
+  "2024-03-16",
+  "2024-03-17",
+  "2024-03-18",
+  "2024-03-19",
+  "2024-03-20",
+  "2024-03-21",
+  "2024-03-22",
+  "2024-03-23",
+  "2024-03-24",
+  "2024-03-28",
+  "2024-03-29",
+  "2024-03-30"
+ ],
+ "before fees": {
+  "chosen": {
+   "strict": {
+    "fixed spread": {
+     "setting": {
+      "half_spread": 9.0
+     },
+     "profit when tuned": -5.122145500600436
+    },
+    "Avellaneda-Stoikov": {
+     "setting": {
+      "risk_aversion": 0.1
+     },
+     "profit when tuned": -577.0360228928181
+    },
+    "Avellaneda-Stoikov with margin": {
+     "setting": {
+      "risk_aversion": 0.001,
+      "margin": 8.0
+     },
+     "profit when tuned": -6.705333039813968
+    },
+    "order flow": {
+     "setting": {
+      "risk_aversion": 0.01,
+      "margin": 8.0
+     },
+     "profit when tuned": -3.929939873422313
+    }
+   },
+   "touch": {
+    "fixed spread": {
+     "setting": {
+      "half_spread": 7.0
+     },
+     "profit when tuned": 101.93936302532325
+    },
+    "Avellaneda-Stoikov": {
+     "setting": {
+      "risk_aversion": 0.1
+     },
+     "profit when tuned": -523.3223047676587
+    },
+    "Avellaneda-Stoikov with margin": {
+     "setting": {
+      "risk_aversion": 0.001,
+      "margin": 6.0
+     },
+     "profit when tuned": 65.85395958190483
+    },
+    "order flow": {
+     "setting": {
+      "risk_aversion": 0.003,
+      "margin": 8.0
+     },
+     "profit when tuned": 112.91852548572581
+    }
+   }
+  },
+  "results": {
+   "strict": {
+    "fixed spread": {
+     "spread": 1883.203418287652,
+     "adverse selection": -2644.8674117110486,
+     "inventory": -339.98299606344625,
+     "total": -1101.6469894868433,
+     "error": 995.6549981205973,
+     "deviation": 2639.5791482981167,
+     "volume": 367.87578606540313,
+     "fills": 53.10812383845528,
+     "mean absolute inventory": 56.692033702363744,
+     "drawdown": 81651.70370370371,
+     "drawdown, 95th percentile": 255670.34999999992,
+     "mean of the worst runs": -9284.189473538012,
+     "after fees": -2136.836676661341,
+     "after fees error": 1273.9064969735985,
+     "break-even fee in basis points": -2.1283963763080704
+    },
+    "Avellaneda-Stoikov": {
+     "spread": 1613.7784292135432,
+     "adverse selection": -4796.383728514381,
+     "inventory": -36.88202992986258,
+     "total": -3219.4873292306997,
+     "error": 1212.2630311491776,
+     "deviation": 3213.8283093181044,
+     "volume": 1229.2257473196275,
+     "fills": 191.69621016293107,
+     "mean absolute inventory": 1.9869438216805808,
+     "drawdown": 78118.12962962949,
+     "drawdown, 95th percentile": 205065.04999999944,
+     "mean of the worst runs": -13475.041435568848,
+     "after fees": -6678.485896231831,
+     "after fees error": 2221.017461938342,
+     "break-even fee in basis points": -1.8615141156429669
+    },
+    "Avellaneda-Stoikov with margin": {
+     "spread": 1806.1794784358663,
+     "adverse selection": -2414.16705814614,
+     "inventory": -393.2634944444622,
+     "total": -1001.2510741547355,
+     "error": 840.1602667445133,
+     "deviation": 2227.347349748139,
+     "volume": 308.7642865861254,
+     "fills": 44.60168113460239,
+     "mean absolute inventory": 42.64835899357753,
+     "drawdown": 68736.38888888889,
+     "drawdown, 95th percentile": 207798.19999999995,
+     "mean of the worst runs": -8771.394245793374,
+     "after fees": -1870.1030544938892,
+     "after fees error": 1057.1995818817877,
+     "break-even fee in basis points": -2.3047678932927114
+    },
+    "order flow": {
+     "spread": 1830.521928140415,
+     "adverse selection": -2348.6301476304006,
+     "inventory": 47.11713004253169,
+     "total": -470.99108944745444,
+     "error": 316.9433439180614,
+     "deviation": 840.2479205921305,
+     "volume": 334.95495689634515,
+     "fills": 47.885739479336266,
+     "mean absolute inventory": 11.862332604739628,
+     "drawdown": 24153.72222222224,
+     "drawdown, 95th percentile": 56826.85000000018,
+     "mean of the worst runs": -3180.792922173071,
+     "after fees": -1413.5427065452677,
+     "after fees error": 575.4997923088971,
+     "break-even fee in basis points": -0.9993958546220971
+    }
+   },
+   "touch": {
+    "fixed spread": {
+     "spread": 3372.0080352525347,
+     "adverse selection": -4470.551760117091,
+     "inventory": -164.97493003524434,
+     "total": -1263.5186548998008,
+     "error": 1364.4997150755978,
+     "deviation": 3617.4227042207026,
+     "volume": 796.6859646477011,
+     "fills": 115.32924718242519,
+     "mean absolute inventory": 58.779682828272115,
+     "drawdown": 86580.25925925926,
+     "drawdown, 95th percentile": 270825.5499999999,
+     "mean of the worst runs": -13045.528093945099,
+     "after fees": -3505.3652937904158,
+     "after fees error": 1986.1184970505972,
+     "break-even fee in basis points": -1.1272123908752805
+    },
+    "Avellaneda-Stoikov": {
+     "spread": 2443.7518414353985,
+     "adverse selection": -5526.021333365581,
+     "inventory": -65.56620984778839,
+     "total": -3147.8357017779713,
+     "error": 1261.8429260255161,
+     "deviation": 3345.269478134036,
+     "volume": 1491.8400803752402,
+     "fills": 234.37364456160782,
+     "mean absolute inventory": 1.8760204259258213,
+     "drawdown": 76503.18518518501,
+     "drawdown, 95th percentile": 212457.2499999989,
+     "mean of the worst runs": -14375.23727071547,
+     "after fees": -7345.821882481534,
+     "after fees error": 2469.1010565247416,
+     "break-even fee in basis points": -1.4996884535958184
+    },
+    "Avellaneda-Stoikov with margin": {
+     "spread": 3028.7586188226815,
+     "adverse selection": -3754.2495122685787,
+     "inventory": -246.5137603619203,
+     "total": -972.0046538078182,
+     "error": 910.8597968249936,
+     "deviation": 2414.778744907276,
+     "volume": 610.0841943704426,
+     "fills": 87.35765957813966,
+     "mean absolute inventory": 39.010645597006885,
+     "drawdown": 64533.7962962963,
+     "drawdown, 95th percentile": 200796.9999999999,
+     "mean of the worst runs": -9135.500940978758,
+     "after fees": -2688.7603910505045,
+     "after fees error": 1387.9780056880904,
+     "break-even fee in basis points": -1.1323738522860252
+    },
+    "order flow": {
+     "spread": 2383.3277092440926,
+     "adverse selection": -2778.9180954067833,
+     "inventory": -56.65985156010498,
+     "total": -452.25023772279616,
+     "error": 465.9876246261094,
+     "deviation": 1235.3789411491157,
+     "volume": 395.81342445673664,
+     "fills": 56.80731803152448,
+     "mean absolute inventory": 23.915202194322234,
+     "drawdown": 38081.68518518518,
+     "drawdown, 95th percentile": 109096.89999999997,
+     "mean of the worst runs": -5211.682025569622,
+     "after fees": -1566.0554691711898,
+     "after fees error": 729.3158589746257,
+     "break-even fee in basis points": -0.8120813674661763
+    }
+   }
+  }
+ },
+ "after fees": {
+  "chosen": {
+   "strict": {
+    "fixed spread": {
+     "setting": {
+      "half_spread": 9.0
+     },
+     "profit when tuned": -261.1203377538727
+    },
+    "Avellaneda-Stoikov": {
+     "setting": {
+      "risk_aversion": 0.1
+     },
+     "profit when tuned": -1499.8140831817632
+    },
+    "Avellaneda-Stoikov with margin": {
+     "setting": {
+      "risk_aversion": 0.001,
+      "margin": 8.0
+     },
+     "profit when tuned": -225.1099748212785
+    },
+    "order flow": {
+     "setting": {
+      "risk_aversion": 0.01,
+      "margin": 8.0
+     },
+     "profit when tuned": -240.96716416089583
+    }
+   },
+   "touch": {
+    "fixed spread": {
+     "setting": {
+      "half_spread": 10.0
+     },
+     "profit when tuned": -178.68474600744716
+    },
+    "Avellaneda-Stoikov": {
+     "setting": {
+      "risk_aversion": 0.1
+     },
+     "profit when tuned": -1709.6063350915542
+    },
+    "Avellaneda-Stoikov with margin": {
+     "setting": {
+      "risk_aversion": 0.001,
+      "margin": 8.0
+     },
+     "profit when tuned": -220.65460635242562
+    },
+    "order flow": {
+     "setting": {
+      "risk_aversion": 0.003,
+      "margin": 8.0
+     },
+     "profit when tuned": -168.58333131262935
+    }
+   }
+  },
+  "results": {
+   "strict": {
+    "fixed spread": {
+     "spread": 1883.203418287652,
+     "adverse selection": -2644.8674117110486,
+     "inventory": -339.98299606344625,
+     "total": -1101.6469894868433,
+     "error": 995.6549981205973,
+     "deviation": 2639.5791482981167,
+     "volume": 367.87578606540313,
+     "fills": 53.10812383845528,
+     "mean absolute inventory": 56.692033702363744,
+     "drawdown": 81651.70370370371,
+     "drawdown, 95th percentile": 255670.34999999992,
+     "mean of the worst runs": -9284.189473538012,
+     "after fees": -2136.836676661341,
+     "after fees error": 1273.9064969735985,
+     "break-even fee in basis points": -2.1283963763080704
+    },
+    "Avellaneda-Stoikov": {
+     "spread": 1613.7784292135432,
+     "adverse selection": -4796.383728514381,
+     "inventory": -36.88202992986258,
+     "total": -3219.4873292306997,
+     "error": 1212.2630311491776,
+     "deviation": 3213.8283093181044,
+     "volume": 1229.2257473196275,
+     "fills": 191.69621016293107,
+     "mean absolute inventory": 1.9869438216805808,
+     "drawdown": 78118.12962962949,
+     "drawdown, 95th percentile": 205065.04999999944,
+     "mean of the worst runs": -13475.041435568848,
+     "after fees": -6678.485896231831,
+     "after fees error": 2221.017461938342,
+     "break-even fee in basis points": -1.8615141156429669
+    },
+    "Avellaneda-Stoikov with margin": {
+     "spread": 1806.1794784358663,
+     "adverse selection": -2414.16705814614,
+     "inventory": -393.2634944444622,
+     "total": -1001.2510741547355,
+     "error": 840.1602667445133,
+     "deviation": 2227.347349748139,
+     "volume": 308.7642865861254,
+     "fills": 44.60168113460239,
+     "mean absolute inventory": 42.64835899357753,
+     "drawdown": 68736.38888888889,
+     "drawdown, 95th percentile": 207798.19999999995,
+     "mean of the worst runs": -8771.394245793374,
+     "after fees": -1870.1030544938892,
+     "after fees error": 1057.1995818817877,
+     "break-even fee in basis points": -2.3047678932927114
+    },
+    "order flow": {
+     "spread": 1830.521928140415,
+     "adverse selection": -2348.6301476304006,
+     "inventory": 47.11713004253169,
+     "total": -470.99108944745444,
+     "error": 316.9433439180614,
+     "deviation": 840.2479205921305,
+     "volume": 334.95495689634515,
+     "fills": 47.885739479336266,
+     "mean absolute inventory": 11.862332604739628,
+     "drawdown": 24153.72222222224,
+     "drawdown, 95th percentile": 56826.85000000018,
+     "mean of the worst runs": -3180.792922173071,
+     "after fees": -1413.5427065452677,
+     "after fees error": 575.4997923088971,
+     "break-even fee in basis points": -0.9993958546220971
+    }
+   },
+   "touch": {
+    "fixed spread": {
+     "spread": 2191.1898164225204,
+     "adverse selection": -2624.6026903270854,
+     "inventory": -362.98584811058356,
+     "total": -796.3987220151487,
+     "error": 956.3486831744789,
+     "deviation": 2535.37424848437,
+     "volume": 355.52968340774424,
+     "fills": 51.10804871392833,
+     "mean absolute inventory": 57.26166237744558,
+     "drawdown": 77619.53703703704,
+     "drawdown, 95th percentile": 228645.54999999993,
+     "mean of the worst runs": -8992.729116174418,
+     "after fees": -1796.8469050403792,
+     "after fees error": 1208.964849275162,
+     "break-even fee in basis points": -1.592083899051999
+    },
+    "Avellaneda-Stoikov": {
+     "spread": 2443.7518414353985,
+     "adverse selection": -5526.021333365581,
+     "inventory": -65.56620984778839,
+     "total": -3147.8357017779713,
+     "error": 1261.8429260255161,
+     "deviation": 3345.269478134036,
+     "volume": 1491.8400803752402,
+     "fills": 234.37364456160782,
+     "mean absolute inventory": 1.8760204259258213,
+     "drawdown": 76503.18518518501,
+     "drawdown, 95th percentile": 212457.2499999989,
+     "mean of the worst runs": -14375.23727071547,
+     "after fees": -7345.821882481534,
+     "after fees error": 2469.1010565247416,
+     "break-even fee in basis points": -1.4996884535958184
+    },
+    "Avellaneda-Stoikov with margin": {
+     "spread": 2318.414438226474,
+     "adverse selection": -2766.2365727210395,
+     "inventory": -371.6958864293083,
+     "total": -819.5180209238746,
+     "error": 776.5844695158828,
+     "deviation": 2058.8016697506628,
+     "volume": 371.732344997703,
+     "fills": 53.44763000110062,
+     "mean absolute inventory": 42.09435535720431,
+     "drawdown": 65417.444444444445,
+     "drawdown, 95th percentile": 197417.59999999992,
+     "mean of the worst runs": -8301.786817964014,
+     "after fees": -1865.5599310114292,
+     "after fees error": 1042.4322744417334,
+     "break-even fee in basis points": -1.5668932822304997
+    },
+    "order flow": {
+     "spread": 2383.3277092440926,
+     "adverse selection": -2778.9180954067833,
+     "inventory": -56.65985156010498,
+     "total": -452.25023772279616,
+     "error": 465.9876246261094,
+     "deviation": 1235.3789411491157,
+     "volume": 395.81342445673664,
+     "fills": 56.80731803152448,
+     "mean absolute inventory": 23.915202194322234,
+     "drawdown": 38081.68518518518,
+     "drawdown, 95th percentile": 109096.89999999997,
+     "mean of the worst runs": -5211.682025569622,
+     "after fees": -1566.0554691711898,
+     "after fees error": 729.3158589746257,
+     "break-even fee in basis points": -0.8120813674661763
+    }
+   }
+  }
+ },
+ "all settings on the tuning days": {
+  "strict": {
+   "settings tried": 84,
+   "settings that made money": 0,
+   "best": [
+    "order flow",
+    {
+     "risk_aversion": 0.01,
+     "margin": 8.0
+    }
+   ],
+   "profit": -3.929939873422313
+  },
+  "touch": {
+   "settings tried": 85,
+   "settings that made money": 14,
+   "best": [
+    "order flow",
+    {
+     "risk_aversion": 0.003,
+     "margin": 8.0
+    }
+   ],
+   "profit": 112.91852548572581
+  }
+ }
+}

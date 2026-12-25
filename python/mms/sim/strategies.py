@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from .forecast import FlowFeatures, Forecast
 from .market import Observation, Strategy
+from .particle import Estimate, FlowModel, ParticleFilter
 
 
 def _around(centre: float, half_spread: float) -> tuple[int, int]:
@@ -78,3 +79,30 @@ class OrderFlow(AvellanedaStoikov):
             observation.time, observation.mid, observation.bid_size, observation.ask_size
         )
         return super().centre(observation) + self.forecast(features)
+
+
+@dataclass
+class FilteredValue(AvellanedaStoikov):
+    """Avellaneda-Stoikov around a particle filter's estimate of the hidden fair value.
+
+    The filter also estimates how often informed traders look at the book. The margin
+    pays for losses to them. With `follow_flow` it grows and shrinks in proportion.
+    """
+
+    model: FlowModel = field(kw_only=True)
+    follow_flow: bool = False
+
+    def reset(self) -> None:
+        self.filter = ParticleFilter(self.model)
+
+    def on_trade(self, time: float, side: int, size: int) -> None:
+        self.filter.on_trade(side)
+
+    def see(self, observation: Observation) -> Estimate:
+        return self.filter.on_quote(observation.bid, observation.ask)
+
+    def quote(self, observation: Observation) -> tuple[int, int]:
+        estimate = self.see(observation)
+        centre = self.centre(observation) - observation.mid + estimate.fair_value
+        extra = self.margin * (estimate.informed_rate - 1) if self.follow_flow else 0.0
+        return _around(centre, self.half_spread + extra)
