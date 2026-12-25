@@ -37,6 +37,27 @@ book.submit(2, mms.Side.BUY, mms.OrderType.MARKET, price=0, quantity=3)
 For large simulations, `OrderBook.process` applies a NumPy array of requests in
 one call and returns the events as an array. See `help(mms.OrderBook.process)`.
 
+## Benchmark
+
+```sh
+cmake --preset release
+cmake --build --preset release
+build/release/bench/mms_benchmark
+```
+
+This replays one million synthetic requests at three book sizes: 50% resting orders,
+35% cancels, 10% modifies and 5% market orders. On a cloud machine with a 2.1 GHz
+Intel Xeon and GCC 13:
+
+| Resting orders | Requests per second | p50 | p99 | p99.9 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 8.5 million | 139 ns | 429 ns | 740 ns |
+| 10,000 | 7.8 million | 151 ns | 434 ns | 753 ns |
+| 100,000 | 5.7 million | 212 ns | 857 ns | 2,075 ns |
+
+Latencies include about 30 to 40 ns for reading the clock. Throughput is timed
+separately, without it.
+
 ## Contribute
 
 Format C++ code with `clang-format` 18 before pushing. The GitHub checks use the
