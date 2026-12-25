@@ -73,6 +73,20 @@ public archive, which needs no account. It fits the simulated market to three of
 days and compares it with the other two. The results are in `research/results`. Use
 `--check` to compare without fitting again.
 
+## Compare the strategies
+
+```sh
+python research/evaluate.py tune
+python research/evaluate.py compare
+python research/evaluate.py ablate
+python research/evaluate.py stress
+```
+
+`tune` picks the settings of each strategy, `compare` runs them on 400 simulated
+hours they were not tuned on, `ablate` measures what the forecast adds on its own, and
+`stress` changes the market and the latency. Together they take about 40 minutes on
+4 cores.
+
 ## Benchmark
 
 ```sh
