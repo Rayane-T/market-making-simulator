@@ -99,14 +99,16 @@ Fitting the filter to real days does not rescue it: it lost to the forecast on a
 ## Why it fails
 
 The filter knows the rules of the simulator, and real markets do not follow them. I did not
-isolate a single cause, but three things point the same way:
+find a single cause. What I can say:
 
-- **Real jumps do not fit.** The largest event of a day dominates the estimate of how often
-  prices jump, so it changes about a hundredfold between days.
-- **Quotes on real days change for many reasons.** The filter reads each change as news
-  about the fair value.
+- **When it strays far from the mid on real days, it is usually wrong.** The filter reads
+  each change of a best price as news about the fair value, and real quotes probably change
+  for many other reasons.
 - **It ignores the sizes at the best prices.** The forecast uses them, and they help on real
-  days.
+  days. The forecast's other inputs beat the filter too, so this is only part of it.
+- **Rare jumps are hard to measure, but are not the cause.** The largest event of a day
+  dominates the estimate of how often prices jump, so it changes about a hundredfold between
+  days. Setting a plausible rate by hand hardly changed the predictions.
 
 The simple forecast makes fewer assumptions, so there is less to be wrong.
 
