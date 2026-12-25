@@ -39,6 +39,12 @@ def split_profit(result: Result, horizon: float = 10.0) -> Profit:
     )
 
 
+def max_drawdown(path: np.ndarray) -> float:
+    """The largest fall of a profit path from an earlier high, starting from zero."""
+    path = np.concatenate([[0.0], path])
+    return float(np.max(np.maximum.accumulate(path) - path))
+
+
 def profit_path(result: Result) -> np.ndarray:
     """Profit at every sample time, with inventory valued at the mid."""
     cash = np.concatenate(

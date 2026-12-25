@@ -3,6 +3,7 @@
     python research/evaluate.py tune          # About 11 minutes on 4 cores.
     python research/evaluate.py compare       # About 10 minutes.
     python research/evaluate.py ablate        # About 9 minutes.
+    python research/evaluate.py risk          # About 6 minutes.
     python research/evaluate.py stress        # About 12 minutes.
 
 Each step reads the results of the ones before it from research/results.
@@ -16,9 +17,9 @@ from pathlib import Path
 
 import numpy as np
 
-from mms.sim.accounting import split_profit
+from mms.sim.accounting import max_drawdown, profit_path, split_profit
 from mms.sim.forecast import Forecast
-from mms.sim.market import AgentParams, MarketParams, simulate
+from mms.sim.market import AgentParams, MarketParams, Result, simulate
 from mms.sim.moments import Tape
 from mms.sim.strategies import AvellanedaStoikov, FixedSpread, OrderFlow
 
@@ -63,10 +64,17 @@ def build(name: str, setting: dict, learned: dict):
 
 
 def run(job) -> list[float]:
-    """Spread, adverse selection, inventory, total, volume, fills, mean absolute inventory."""
+    """The columns that `summary` reads."""
     params, seed, strategy, agent, horizon = job
     result = simulate(params, seed, strategy=strategy, agent=agent)
-    return [*split_profit(result, horizon), float(np.abs(result.inventory).mean())]
+    return columns(result, horizon)
+
+
+def columns(result: Result, horizon: float = 10.0) -> list[float]:
+    """Spread, adverse selection, inventory, total, volume, fills, mean absolute inventory
+    and largest drawdown."""
+    held = float(np.abs(result.inventory).mean())
+    return [*split_profit(result, horizon), held, max_drawdown(profit_path(result))]
 
 
 def run_all(pool, params, strategies, seeds, agent=None, horizon=10.0) -> np.ndarray:
@@ -77,8 +85,11 @@ def run_all(pool, params, strategies, seeds, agent=None, horizon=10.0) -> np.nda
 
 
 def summary(rows: np.ndarray, price: float) -> dict:
-    """Means per hour, in ticks times lots. `error` is 1.96 standard errors of the total."""
-    spread, adverse, inventory, total, volume, fills, held = rows.mean(axis=0).tolist()
+    """Means per run, in ticks times lots. `error` is 1.96 standard errors of the total.
+
+    The worst runs are the 5% with the lowest profit before fees.
+    """
+    spread, adverse, inventory, total, volume, fills, held, drawdown = rows.mean(axis=0).tolist()
     net = rows[:, 3] - FEE * price * rows[:, 4]
     scale = 1.96 / len(rows) ** 0.5
     return {
@@ -91,6 +102,11 @@ def summary(rows: np.ndarray, price: float) -> dict:
         "volume": volume,
         "fills": fills,
         "mean absolute inventory": held,
+        "drawdown": drawdown,
+        "drawdown, 95th percentile": float(np.quantile(rows[:, 7], 0.95)),
+        "mean of the worst runs": float(
+            np.sort(rows[:, 3])[: max(1, round(0.05 * len(rows)))].mean()
+        ),
         "after fees": float(net.mean()),
         "after fees error": float(net.std(ddof=1) * scale),
         "break-even fee in basis points": 1e4 * total / (volume * price) if volume else 0.0,
@@ -218,6 +234,25 @@ def ablate(pool, params: MarketParams, price: float, tuned: dict) -> dict:
     return output
 
 
+RISK_AVERSIONS = (0.001, 0.003, 0.01, 0.03, 0.1)
+RISK_MARGIN = 8.0
+
+
+def risk(pool, params: MarketParams, price: float, tuned: dict) -> list[dict]:
+    """How risk aversion trades profit against drawdown, with the margin held fixed."""
+    settings = [{"risk_aversion": g, "margin": RISK_MARGIN} for g in RISK_AVERSIONS]
+    strategies = [
+        build("Avellaneda-Stoikov with margin", setting, tuned["learned"]) for setting in settings
+    ]
+    rows = run_all(pool, params, strategies, TEST_SEEDS)
+    output = [
+        {**setting, **summary(row, price)} for setting, row in zip(settings, rows, strict=True)
+    ]
+    for row in output:
+        print(json.dumps(row), flush=True)
+    return output
+
+
 def scenarios(params: MarketParams) -> dict[str, tuple[MarketParams, AgentParams]]:
     usual = AgentParams()
     changes = {
@@ -252,7 +287,7 @@ def stress(pool, params: MarketParams, price: float, tuned: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["tune", "compare", "ablate", "stress"])
+    parser.add_argument("step", choices=["tune", "compare", "ablate", "risk", "stress"])
     step = parser.parse_args().step
 
     params = MarketParams(**json.loads((RESULTS / "market.json").read_text()))
@@ -262,7 +297,7 @@ def main() -> None:
             output = tune(pool, params, price)
         else:
             tuned = json.loads((RESULTS / "tune.json").read_text())
-            output = {"compare": compare, "ablate": ablate, "stress": stress}[step](
+            output = {"compare": compare, "ablate": ablate, "risk": risk, "stress": stress}[step](
                 pool, params, price, tuned
             )
     (RESULTS / f"{step}.json").write_text(json.dumps(output, indent=1) + "\n")
