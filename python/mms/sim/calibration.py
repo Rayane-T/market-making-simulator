@@ -9,8 +9,7 @@ import numpy as np
 from .market import MarketParams, simulate
 from .moments import Tape, moments
 
-# The range searched for each parameter. All but `burst_continue` and `jump_share`
-# are searched on a log scale.
+# The range searched for each parameter, on a log scale except for those in _LINEAR.
 BOUNDS: dict[str, tuple[float, float]] = {
     "volatility": (1.0, 5.0),
     "jump_rate": (0.005, 1.0),
@@ -18,18 +17,21 @@ BOUNDS: dict[str, tuple[float, float]] = {
     "burst_rate": (0.01, 1.0),
     "burst_continue": (0.05, 0.9),
     "burst_gap": (0.005, 2.0),
+    "noise_reach": (0.3, 30.0),
     "order_size_median": (4.0, 30.0),
     "order_size_sigma": (0.7, 2.2),
     "informed_rate": (0.3, 30.0),
     "informed_edge": (0.05, 5.0),
+    "informed_size_ratio": (0.3, 20.0),
     "fastest_refresh": (1.0, 20.0),
     "slowest_refresh": (0.02, 2.0),
     "half_spread": (0.05, 5.0),
-    "half_spread_step": (0.05, 3.0),
+    "widest_half_spread": (5.0, 80.0),
     "quote_noise": (0.05, 3.0),
     "maker_size": (3.0, 60.0),
+    "size_growth": (0.0, 2.0),
 }
-_LINEAR = {"burst_continue", "jump_share"}
+_LINEAR = {"burst_continue", "jump_share", "size_growth"}
 MAKERS = 12
 
 

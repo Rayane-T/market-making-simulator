@@ -42,25 +42,29 @@ class MarketParams:
     jump_rate: float  # Per second.
     jump_share: float  # Share of the variance that comes from jumps.
 
-    # Noise traders send bursts of market orders on one side.
+    # Noise traders send bursts of orders on one side. Each takes the best price and
+    # accepts somewhat worse ones, so few of them reach deep into the book.
     burst_rate: float  # Bursts per second.
     burst_continue: float  # Chance that another order follows each one.
     burst_gap: float  # Mean seconds between orders in a burst.
+    noise_reach: float  # Mean ticks beyond the best price that an order accepts.
     order_size_median: float
     order_size_sigma: float  # Of the logarithm of the size.
 
     # Informed traders look at the book at random times and trade if it pays.
     informed_rate: float  # Looks per second.
     informed_edge: float  # Least profit per lot, in ticks, for which they trade.
+    informed_size_ratio: float  # Median size of their orders, relative to noise traders.
 
     # Other market makers. Maker i refreshes at a rate between fastest and slowest.
     makers: int
     fastest_refresh: float  # Per second.
     slowest_refresh: float
-    half_spread: float  # Of the tightest maker, in ticks.
-    half_spread_step: float  # Added for each maker after that.
+    half_spread: float  # Of the tightest maker, in ticks. The others are spaced evenly
+    widest_half_spread: float  # on a log scale, up to the widest.
     quote_noise: float  # Standard deviation of each maker's error, in ticks.
     maker_size: float  # Median size of the tightest maker's quotes, in lots.
+    size_growth: float  # Maker i quotes (i + 1) ** size_growth times as much.
 
 
 class Observation(NamedTuple):
@@ -157,8 +161,11 @@ def _noise_orders(params: MarketParams, end: float, rng: np.random.Generator):
     return times[keep], sides[keep]
 
 
-def _sizes(params: MarketParams, count: int, rng: np.random.Generator) -> np.ndarray:
-    sizes = params.order_size_median * np.exp(rng.normal(0, params.order_size_sigma, count))
+def _sizes(
+    params: MarketParams, count: int, rng: np.random.Generator, ratio: float = 1.0
+) -> np.ndarray:
+    median = params.order_size_median * ratio
+    sizes = median * np.exp(rng.normal(0, params.order_size_sigma, count))
     return np.clip(np.rint(sizes), 1, 100_000).astype(np.int64)
 
 
@@ -166,7 +173,7 @@ _REFRESH, _NOISE, _INFORMED, _SAMPLE, _DECIDE, _ACT = range(6)
 
 
 def _schedule(params: MarketParams, agent: AgentParams, end: float, seed, with_agent: bool):
-    """All events in time order, as lists of time, kind, who or which side, size and error."""
+    """All events in time order, as lists of time, kind, who or which side, size and error or reach."""
     streams = [np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(4)]
     value_rng, noise_rng, informed_rng, maker_rng = streams
     fair_value = _fair_value(params, end, value_rng)
@@ -184,15 +191,17 @@ def _schedule(params: MarketParams, agent: AgentParams, end: float, seed, with_a
     refresh_rates = refresh_rates[np.random.default_rng(0).permutation(params.makers)]
     for maker, rate in enumerate(refresh_rates):
         times = np.concatenate([[0.0], _poisson_times(maker_rng, rate, end)])
-        size = params.maker_size * (1 + maker) ** 0.5
+        size = params.maker_size * (1 + maker) ** params.size_growth
         size = size * np.exp(maker_rng.normal(0, 0.8, len(times)))
         size = np.maximum(np.rint(size), 1)
         add(_REFRESH, times, maker, size, maker_rng.normal(0, params.quote_noise, len(times)))
 
     times, sides = _noise_orders(params, end, noise_rng)
-    add(_NOISE, times, sides, _sizes(params, len(times), noise_rng))
+    sizes = _sizes(params, len(times), noise_rng)
+    add(_NOISE, times, sides, sizes, noise_rng.exponential(params.noise_reach, len(times)))
     times = _poisson_times(informed_rng, params.informed_rate, end)
-    add(_INFORMED, times, 0, _sizes(params, len(times), informed_rng))
+    sizes = _sizes(params, len(times), informed_rng, params.informed_size_ratio)
+    add(_INFORMED, times, 0, sizes)
 
     add(_SAMPLE, np.arange(WARM_UP, end, SAMPLE_INTERVAL))
     if with_agent:
@@ -287,7 +296,9 @@ def simulate(
     # Maker i's bid has ID 2i and its ask 2i + 1.
     maker_price: list[int | None] = [None] * (2 * params.makers)
     maker_open = [0] * (2 * params.makers)
-    half_spreads = [params.half_spread + i * params.half_spread_step for i in range(params.makers)]
+    half_spreads = np.geomspace(
+        params.half_spread, params.widest_half_spread, params.makers
+    ).tolist()
 
     inventory = 0
     taker_id = 2_000_000_000
@@ -314,24 +325,24 @@ def simulate(
                 maker_price[order_id], maker_open[order_id] = price, size
 
         elif kind in (_NOISE, _INFORMED):
+            best_ask, best_bid = book.best_ask(), book.best_bid()
             if kind == _NOISE:
-                side = _BUY if who > 0 else _SELL
-                order_type, limit = OrderType.MARKET, 0
-            else:
-                best_ask, best_bid = book.best_ask(), book.best_bid()
-                if best_ask is not None and value - best_ask >= params.informed_edge:
-                    side, limit = _BUY, math.floor(value - params.informed_edge)
-                elif best_bid is not None and best_bid - value >= params.informed_edge:
-                    side, limit = _SELL, math.ceil(value + params.informed_edge)
-                else:
+                side, best = (_BUY, best_ask) if who > 0 else (_SELL, best_bid)
+                if best is None:
                     continue
-                order_type = OrderType.IMMEDIATE_OR_CANCEL
+                limit = best + who * math.floor(error)
+            elif best_ask is not None and value - best_ask >= params.informed_edge:
+                side, limit = _BUY, math.floor(value - params.informed_edge)
+            elif best_bid is not None and best_bid - value >= params.informed_edge:
+                side, limit = _SELL, math.ceil(value + params.informed_edge)
+            else:
+                continue
             bid, ask = own.others(_BUY) or bid, own.others(_SELL) or ask
             mid = (bid[0] + ask[0]) / 2
             taker_id += 1
             traded, last_price = 0, 0
             sign = 1 if side is _BUY else -1
-            for event in book.submit(taker_id, side, order_type, limit, size):
+            for event in book.submit(taker_id, side, OrderType.IMMEDIATE_OR_CANCEL, limit, size):
                 if not isinstance(event, Trade):
                     continue
                 traded += event.quantity

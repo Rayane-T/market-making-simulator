@@ -1,6 +1,6 @@
 """Fit the simulated market to real days, and compare it with days it was not fitted to.
 
-    python research/calibrate.py          # Fit, about 6 minutes on 4 cores.
+    python research/calibrate.py          # Fit, about 7 minutes on 4 cores.
     python research/calibrate.py --check  # Only compare the saved parameters.
 
 Writes research/results/market.json and research/results/calibration.json.
@@ -16,12 +16,13 @@ from mms.sim.binance import download, load
 from mms.sim.calibration import MAKERS, Objective, distance, fit, targets
 from mms.sim.forecast import Forecast
 from mms.sim.market import MarketParams, simulate
-from mms.sim.moments import Tape, moments
+from mms.sim.moments import Tape, moments, resting_edge
 
 SYMBOL, TICK, LOT = "QNTUSDT", 0.01, 0.1
 FIT_DAYS = ["2024-03-25", "2024-03-26", "2024-03-27"]
 HELD_OUT_DAYS = ["2024-03-28", "2024-03-29"]
 FORECAST_HORIZONS = (1.0, 5.0, 10.0)
+DISTANCES = (1, 2, 3, 4, 6, 8, 10, 12, 15)
 
 RESULTS = Path(__file__).parent / "results"
 DATA = Path(__file__).parent / "data"
@@ -33,17 +34,20 @@ START = MarketParams(
     burst_rate=0.15,
     burst_continue=0.6,
     burst_gap=0.06,
+    noise_reach=4,
     order_size_median=11,
     order_size_sigma=1.33,
     informed_rate=6,
     informed_edge=1.0,
+    informed_size_ratio=3,
     makers=MAKERS,
     fastest_refresh=8,
     slowest_refresh=0.3,
     half_spread=0.7,
-    half_spread_step=0.7,
+    widest_half_spread=25,
     quote_noise=0.5,
     maker_size=12,
+    size_growth=0.7,
 )
 
 
@@ -73,7 +77,7 @@ def main() -> None:
                 Objective(target, duration=1800.0),
                 START,
                 lambda f, points: pool.map(f, points, chunksize=1),
-                generations=30,
+                generations=45,
                 seed=1,
                 report=lambda line: print(line, flush=True),
             )
@@ -107,6 +111,17 @@ def main() -> None:
             }
         )
 
+    # The simulated hours are joined by averaging, weighted by the orders that reach
+    # each distance.
+    def simulated_edge(distance: int) -> float:
+        counts = [
+            int((t.trade_side * (t.trade_last_price - t.trade_mid) >= distance).sum())
+            for t in simulated_tapes
+        ]
+        edges = [resting_edge(t, distance) for t in simulated_tapes]
+        pairs = [(n, edge) for n, edge in zip(counts, edges, strict=True) if edge == edge]
+        return sum(n * edge for n, edge in pairs) / sum(n for n, _ in pairs)
+
     report = {
         "symbol": SYMBOL,
         "mean price in ticks": float(sum(tapes[d].mid.mean() for d in FIT_DAYS) / len(FIT_DAYS)),
@@ -122,6 +137,11 @@ def main() -> None:
             }
             for name, (mean, tolerance) in target.items()
         },
+        "profit of resting by distance": {
+            "distance": DISTANCES,
+            "real": {day: [resting_edge(tapes[day], d) for d in DISTANCES] for day in days},
+            "simulated": [simulated_edge(d) for d in DISTANCES],
+        },
         "forecasts": forecasts,
     }
     (RESULTS / "calibration.json").write_text(json.dumps(report, indent=2) + "\n")
@@ -130,6 +150,7 @@ def main() -> None:
     for name, row in report["moments"].items():
         held = sum(row["real"][day] for day in HELD_OUT_DAYS) / len(HELD_OUT_DAYS)
         print(f"{name:32}{row['target']:9.3f}{row['simulated']:11.3f}{held:10.3f}")
+    print(json.dumps(report["profit of resting by distance"]))
     for row in forecasts:
         print(json.dumps(row))
 

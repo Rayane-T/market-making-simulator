@@ -11,7 +11,7 @@ from mms.sim import binance
 from mms.sim.calibration import BOUNDS, _decode, _encode, distance, targets
 from mms.sim.forecast import FEATURES, Forecast, feature_table, training_rows
 from mms.sim.market import simulate
-from mms.sim.moments import Tape, markout, moments
+from mms.sim.moments import Tape, markout, moments, resting_edge
 
 
 def make_tape(mid, trades=()):
@@ -111,3 +111,13 @@ def test_download_rejects_a_bad_checksum(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="checksum"):
         binance.download("X", "d", tmp_path)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_resting_edge_counts_only_orders_that_reach_the_price():
+    mid = [100] * 10 + [103] * 10
+    tape = make_tape(mid, [(0.5, 1, 100), (0.6, 1, 100)])
+    # The first order pays 4 ticks above the mid, and the second only 1.
+    tape = replace(tape, trade_last_price=np.array([104.0, 101.0]))
+    assert resting_edge(tape, 4, horizon=1.0) == 1
+    assert resting_edge(tape, 1, horizon=1.0) == -2
+    assert np.isnan(resting_edge(tape, 5, horizon=1.0))

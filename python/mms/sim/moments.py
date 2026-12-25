@@ -53,6 +53,22 @@ def markout(tape: Tape, horizon: float) -> np.ndarray:
     ]
 
 
+def resting_edge(tape: Tape, distance: float, horizon: float = 10.0) -> float:
+    """Mean profit per lot of a small order resting `distance` ticks from the mid.
+
+    It is filled by every market order that reaches it, and valued at the mid
+    `horizon` seconds later. This is what a strategy lives on, so a simulator that
+    gets it wrong invents profits.
+    """
+    at = np.floor((tape.trade_time + horizon) / tape.step + 1e-9).astype(np.int64)
+    reach = tape.trade_side * (tape.trade_last_price - tape.trade_mid)
+    filled = (reach >= distance) & (at < len(tape.bid))
+    if not filled.any():
+        return float("nan")
+    move = tape.trade_side[filled] * (tape.mid[at[filled]] - tape.trade_mid[filled])
+    return float(distance - move.mean())
+
+
 def _correlation(x: np.ndarray, y: np.ndarray) -> float:
     return float(np.corrcoef(x, y)[0, 1])
 
@@ -89,6 +105,12 @@ def moments(tape: Tape) -> dict[str, float]:
         "share of time at 1 tick": float((spread == 1).mean()),
         "best quote size, median": float(np.median(np.concatenate([bid_size, ask_size]))),
         "last price paid from mid": float(cost.mean()),
+        "share of orders reaching 4 ticks": float((cost >= 4).mean()),
+        "share of orders reaching 8 ticks": float((cost >= 8).mean()),
+        "share of orders reaching 15 ticks": float((cost >= 15).mean()),
+        "profit of resting at 2 ticks": resting_edge(tape, 2),
+        "profit of resting at 4 ticks": resting_edge(tape, 4),
+        "profit of resting at 8 ticks": resting_edge(tape, 8),
         "price move after 0.1 s": float(markout(tape, 0.1).mean()),
         "price move after 1 s": float(markout(tape, 1).mean()),
         "price move after 10 s": float(markout(tape, 10).mean()),
