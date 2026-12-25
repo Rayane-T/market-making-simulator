@@ -1,0 +1,224 @@
+{
+ "before fees": {
+  "risk_aversion": 0.03,
+  "margin": 6.0
+ },
+ "grid": [
+  {
+   "risk_aversion": 0.001,
+   "margin": 0.0,
+   "profit": {
+    "mean": -7969.0375,
+    "error": 906.5379179316719
+   },
+   "fills": 339.475
+  },
+  {
+   "risk_aversion": 0.001,
+   "margin": 2.0,
+   "profit": {
+    "mean": -2605.6375,
+    "error": 1074.1576154858035
+   },
+   "fills": 160.6
+  },
+  {
+   "risk_aversion": 0.001,
+   "margin": 4.0,
+   "profit": {
+    "mean": -196.1375,
+    "error": 937.4805070088294
+   },
+   "fills": 91.675
+  },
+  {
+   "risk_aversion": 0.001,
+   "margin": 6.0,
+   "profit": {
+    "mean": 1319.2125,
+    "error": 954.6475434912029
+   },
+   "fills": 53.375
+  },
+  {
+   "risk_aversion": 0.001,
+   "margin": 8.0,
+   "profit": {
+    "mean": 811.3875,
+    "error": 1007.1526929801522
+   },
+   "fills": 32.15
+  },
+  {
+   "risk_aversion": 0.001,
+   "margin": 10.0,
+   "profit": {
+    "mean": 243.6,
+    "error": 1032.5027232586424
+   },
+   "fills": 19.5
+  },
+  {
+   "risk_aversion": 0.003,
+   "margin": 0.0,
+   "profit": {
+    "mean": -6812.2875,
+    "error": 508.8334370971972
+   },
+   "fills": 326.95
+  },
+  {
+   "risk_aversion": 0.003,
+   "margin": 2.0,
+   "profit": {
+    "mean": -2631.125,
+    "error": 715.1693355877333
+   },
+   "fills": 156.25
+  },
+  {
+   "risk_aversion": 0.003,
+   "margin": 4.0,
+   "profit": {
+    "mean": -540.2625,
+    "error": 553.9184121844269
+   },
+   "fills": 85.325
+  },
+  {
+   "risk_aversion": 0.003,
+   "margin": 6.0,
+   "profit": {
+    "mean": 801.7625,
+    "error": 590.2937058465428
+   },
+   "fills": 49.975
+  },
+  {
+   "risk_aversion": 0.003,
+   "margin": 8.0,
+   "profit": {
+    "mean": 643.65,
+    "error": 577.205620642801
+   },
+   "fills": 30.625
+  },
+  {
+   "risk_aversion": 0.003,
+   "margin": 10.0,
+   "profit": {
+    "mean": 785.3375,
+    "error": 639.5026961878118
+   },
+   "fills": 18.325
+  },
+  {
+   "risk_aversion": 0.01,
+   "margin": 0.0,
+   "profit": {
+    "mean": -4524.1625,
+    "error": 357.31196560901543
+   },
+   "fills": 248.725
+  },
+  {
+   "risk_aversion": 0.01,
+   "margin": 2.0,
+   "profit": {
+    "mean": -1582.575,
+    "error": 343.91213202745064
+   },
+   "fills": 126.025
+  },
+  {
+   "risk_aversion": 0.01,
+   "margin": 4.0,
+   "profit": {
+    "mean": -77.25,
+    "error": 317.53624760582807
+   },
+   "fills": 70.775
+  },
+  {
+   "risk_aversion": 0.01,
+   "margin": 6.0,
+   "profit": {
+    "mean": 420.4625,
+    "error": 353.4507497649842
+   },
+   "fills": 40.075
+  },
+  {
+   "risk_aversion": 0.01,
+   "margin": 8.0,
+   "profit": {
+    "mean": 753.6875,
+    "error": 365.837341247612
+   },
+   "fills": 26.05
+  },
+  {
+   "risk_aversion": 0.01,
+   "margin": 10.0,
+   "profit": {
+    "mean": 698.1875,
+    "error": 338.0504222174233
+   },
+   "fills": 15.6
+  },
+  {
+   "risk_aversion": 0.03,
+   "margin": 0.0,
+   "profit": {
+    "mean": -1321.775,
+    "error": 226.42016335638777
+   },
+   "fills": 111.0
+  },
+  {
+   "risk_aversion": 0.03,
+   "margin": 2.0,
+   "profit": {
+    "mean": -334.2875,
+    "error": 203.7072178773421
+   },
+   "fills": 60.9
+  },
+  {
+   "risk_aversion": 0.03,
+   "margin": 4.0,
+   "profit": {
+    "mean": 311.9375,
+    "error": 172.287787726186
+   },
+   "fills": 36.975
+  },
+  {
+   "risk_aversion": 0.03,
+   "margin": 6.0,
+   "profit": {
+    "mean": 523.575,
+    "error": 158.83965562236267
+   },
+   "fills": 21.25
+  },
+  {
+   "risk_aversion": 0.03,
+   "margin": 8.0,
+   "profit": {
+    "mean": 443.65,
+    "error": 203.26931397709285
+   },
+   "fills": 13.2
+  },
+  {
+   "risk_aversion": 0.03,
+   "margin": 10.0,
+   "profit": {
+    "mean": 529.0375,
+    "error": 178.52141498400417
+   },
+   "fills": 8.0
+  }
+ ]
+}
