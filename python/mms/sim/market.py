@@ -20,6 +20,7 @@ from __future__ import annotations
 import math
 from abc import ABC, abstractmethod
 from collections import deque
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -130,6 +131,11 @@ class Result:
     fill_mid: np.ndarray  # Just before the order that caused the fill.
     fill_informed: np.ndarray
 
+    order_time: np.ndarray  # One row per entry of `orders`, even if nothing was filled.
+    order_side: np.ndarray  # +1 for a purchase.
+    order_filled: np.ndarray
+    order_price: np.ndarray  # Average price paid or received. NaN if nothing was filled.
+
     @property
     def mid(self) -> np.ndarray:
         return (self.bid + self.ask) / 2
@@ -169,10 +175,12 @@ def _sizes(
     return np.clip(np.rint(sizes), 1, 100_000).astype(np.int64)
 
 
-_REFRESH, _NOISE, _INFORMED, _SAMPLE, _DECIDE, _ACT = range(6)
+_REFRESH, _NOISE, _INFORMED, _SAMPLE, _DECIDE, _ACT, _ORDER = range(7)
 
 
-def _schedule(params: MarketParams, agent: AgentParams, end: float, seed, with_agent: bool):
+def _schedule(
+    params: MarketParams, agent: AgentParams, end: float, seed, with_agent: bool, orders=()
+):
     """All events in time order, as lists of time, kind, who or which side, size and error or reach."""
     streams = [np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(4)]
     value_rng, noise_rng, informed_rng, maker_rng = streams
@@ -208,6 +216,9 @@ def _schedule(params: MarketParams, agent: AgentParams, end: float, seed, with_a
         times = np.arange(WARM_UP, end - agent.latency, agent.decision_interval)
         add(_DECIDE, times)
         add(_ACT, times + agent.latency)
+    if len(orders):
+        times, quantities = np.array(orders, dtype=float).T
+        add(_ORDER, WARM_UP + times, np.sign(quantities), np.abs(quantities))
 
     columns = [np.concatenate(column) for column in zip(*parts, strict=True)]
     order = np.argsort(columns[0], kind="stable")
@@ -283,11 +294,19 @@ def simulate(
     duration: float = 3600.0,
     strategy: Strategy | None = None,
     agent: AgentParams | None = None,
+    orders: Sequence[tuple[float, int]] = (),
 ) -> Result:
-    """Run the market for `duration` seconds after a warm-up without the strategy."""
+    """Run the market for `duration` seconds after a warm-up without the strategy.
+
+    `orders` are market orders from one outside trader, as seconds after the warm-up and
+    lots, negative to sell. They must all be on one side. What the book cannot fill is
+    added to the trader's next order.
+    """
+    if len({quantity > 0 for _, quantity in orders}) > 1:
+        raise ValueError("orders must all be on one side")
     agent = agent or AgentParams()
     end = WARM_UP + duration
-    schedule = _schedule(params, agent, end, seed, strategy is not None)
+    schedule = _schedule(params, agent, end, seed, strategy is not None, orders)
     if strategy is not None:
         strategy.reset()
 
@@ -304,7 +323,8 @@ def simulate(
     taker_id = 2_000_000_000
     bid = ask = (START_PRICE, 0)
     pending: deque[tuple[int | None, int | None]] = deque()
-    samples, trades, fills = [], [], []
+    samples, trades, fills, executed = [], [], [], []
+    owed = 0
 
     for time, kind, who, size, error, value in zip(*schedule, strict=True):
         if kind == _REFRESH:
@@ -324,13 +344,18 @@ def simulate(
                 book.submit(order_id, side, OrderType.POST_ONLY, price, size)
                 maker_price[order_id], maker_open[order_id] = price, size
 
-        elif kind in (_NOISE, _INFORMED):
+        elif kind in (_NOISE, _INFORMED, _ORDER):
+            order_type = OrderType.IMMEDIATE_OR_CANCEL
             best_ask, best_bid = book.best_ask(), book.best_bid()
             if kind == _NOISE:
                 side, best = (_BUY, best_ask) if who > 0 else (_SELL, best_bid)
                 if best is None:
                     continue
                 limit = best + who * math.floor(error)
+            elif kind == _ORDER:
+                side, limit, order_type = _BUY if who > 0 else _SELL, 0, OrderType.MARKET
+                owed += size
+                size = owed
             elif best_ask is not None and value - best_ask >= params.informed_edge:
                 side, limit = _BUY, math.floor(value - params.informed_edge)
             elif best_bid is not None and best_bid - value >= params.informed_edge:
@@ -340,13 +365,14 @@ def simulate(
             bid, ask = own.others(_BUY) or bid, own.others(_SELL) or ask
             mid = (bid[0] + ask[0]) / 2
             taker_id += 1
-            traded, last_price = 0, 0
+            traded, last_price, paid = 0, 0, 0
             sign = 1 if side is _BUY else -1
-            for event in book.submit(taker_id, side, OrderType.IMMEDIATE_OR_CANCEL, limit, size):
+            for event in book.submit(taker_id, side, order_type, limit, size):
                 if not isinstance(event, Trade):
                     continue
                 traded += event.quantity
                 last_price = event.price
+                paid += event.quantity * event.price
                 maker_id = event.maker_id
                 if maker_id < len(maker_open):
                     maker_open[maker_id] -= event.quantity
@@ -356,6 +382,9 @@ def simulate(
                     own.fill(_SELL if side is _BUY else _BUY, event.quantity)
                     inventory -= sign * event.quantity
                     fills.append((time, -sign, event.quantity, event.price, mid, kind == _INFORMED))
+            if kind == _ORDER:
+                owed -= traded
+                executed.append((time, sign, traded, paid / traded if traded else math.nan))
             if traded and time >= WARM_UP:
                 trades.append((time, sign, traded, last_price, mid, kind == _INFORMED))
                 if strategy is not None:
@@ -380,4 +409,6 @@ def simulate(
     def columns(rows, count):
         return np.array(rows, dtype=float).reshape(-1, count).T
 
-    return Result(*columns(samples, 7), *columns(trades, 6), *columns(fills, 6))
+    return Result(
+        *columns(samples, 7), *columns(trades, 6), *columns(fills, 6), *columns(executed, 4)
+    )
