@@ -14,17 +14,20 @@ PARAMS = MarketParams(
     burst_rate=0.2,
     burst_continue=0.6,
     burst_gap=0.05,
+    noise_reach=4,
     order_size_median=11,
     order_size_sigma=1.3,
     informed_rate=5,
     informed_edge=1,
+    informed_size_ratio=3,
     makers=12,
     fastest_refresh=8,
     slowest_refresh=0.3,
     half_spread=0.8,
-    half_spread_step=0.7,
+    widest_half_spread=25,
     quote_noise=0.5,
     maker_size=12,
+    size_growth=0.7,
 )
 
 
