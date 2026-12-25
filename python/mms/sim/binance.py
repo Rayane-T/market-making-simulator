@@ -23,10 +23,12 @@ ARCHIVE = os.environ.get(
 )
 
 
-def download(symbol: str, day: str, folder: Path) -> None:
+def download(
+    symbol: str, day: str, folder: Path, kinds: tuple[str, ...] = ("bookTicker", "aggTrades")
+) -> None:
     """Fetch one day of best quotes and trades, and check them against their checksums."""
     folder.mkdir(parents=True, exist_ok=True)
-    for kind in ("bookTicker", "aggTrades"):
+    for kind in kinds:
         name = f"{symbol}-{kind}-{day}.zip"
         target = folder / name
         if target.exists():
@@ -98,3 +100,43 @@ def load(symbol: str, day: str, folder: Path, tick: float, lot: float, step: flo
         trade_last_price=np.rint(last_price)[known],
         trade_mid=((bid + ask) / 2)[before],
     )
+
+
+def order_costs(symbol: str, day: str, folder: Path, tick: float, lot: float):
+    """Size of each market order in lots, and what it paid against the mid in ticks per lot."""
+    quotes = _read(
+        folder,
+        f"{symbol}-bookTicker-{day}",
+        ["best_bid_price", "best_ask_price", "transaction_time"],
+    ).sort_values("transaction_time", kind="stable")
+    trades = _read(
+        folder,
+        f"{symbol}-aggTrades-{day}",
+        ["price", "quantity", "transact_time", "is_buyer_maker"],
+    )
+    trades["value"] = trades["price"] * trades["quantity"]
+    orders = (
+        trades.groupby(["transact_time", "is_buyer_maker"], sort=True)[["quantity", "value"]]
+        .sum()
+        .reset_index()
+    )
+    before = (
+        np.searchsorted(
+            quotes["transaction_time"].to_numpy(), orders["transact_time"].to_numpy(), side="left"
+        )
+        - 1
+    )
+    known = before >= 0
+    mid = (quotes["best_bid_price"] + quotes["best_ask_price"]).to_numpy()[before] / 2
+    side = np.where(orders["is_buyer_maker"], -1.0, 1.0)
+    cost = side * (orders["value"] / orders["quantity"] - mid).to_numpy() / tick
+    return (orders["quantity"].to_numpy() / lot)[known], cost[known]
+
+
+def depth(symbol: str, day: str, folder: Path, percent: int, lot: float) -> float:
+    """Median lots resting within `percent` of the price on one side, over both sides.
+
+    The archive has the depth every 30 seconds (`bookDepth`), from 1% to 5% away.
+    """
+    rows = _read(folder, f"{symbol}-bookDepth-{day}", ["percentage", "depth"])
+    return float(rows.loc[rows["percentage"].abs() == percent, "depth"].median() / lot)
