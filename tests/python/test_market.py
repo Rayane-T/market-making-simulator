@@ -3,7 +3,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from mms.sim.accounting import profit_path, split_profit
+from mms.sim.accounting import max_drawdown, profit_path, split_profit
 from mms.sim.market import WARM_UP, AgentParams, MarketParams, Observation, Strategy, simulate
 from mms.sim.strategies import FixedSpread
 
@@ -108,3 +108,10 @@ def test_without_informed_traders_or_volatility_the_spread_is_profit():
     profit = split_profit(simulate(calm, 8, 1800, FixedSpread(1)))
     assert profit.total > 0
     assert profit.total == pytest.approx(profit.spread, rel=0.2)
+
+
+def test_drawdown_is_the_largest_fall_from_a_high():
+    assert max_drawdown(np.array([1.0, 5.0, 2.0, 6.0, 4.0])) == 3
+    # A loss from the start counts, because the path starts at zero.
+    assert max_drawdown(np.array([-2.0, -4.0, 1.0])) == 4
+    assert max_drawdown(np.array([1.0, 2.0])) == 0
