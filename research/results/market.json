@@ -1,0 +1,19 @@
+{
+  "volatility": 2.948,
+  "jump_rate": 0.04169,
+  "jump_share": 0.3356,
+  "burst_rate": 0.1119,
+  "burst_continue": 0.5167,
+  "burst_gap": 0.1844,
+  "order_size_median": 19.69,
+  "order_size_sigma": 1.267,
+  "informed_rate": 10.19,
+  "informed_edge": 1.911,
+  "makers": 12,
+  "fastest_refresh": 9.998,
+  "slowest_refresh": 0.3598,
+  "half_spread": 0.6168,
+  "half_spread_step": 0.7884,
+  "quote_noise": 1.019,
+  "maker_size": 6.588
+}

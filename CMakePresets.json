@@ -8,6 +8,7 @@
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
         "MMS_WARNINGS_AS_ERRORS": "ON",
+        "MMS_BUILD_BENCHMARKS": "ON",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
