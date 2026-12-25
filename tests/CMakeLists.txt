@@ -9,6 +9,6 @@ FetchContent_MakeAvailable(Catch2)
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
-add_executable(mms_tests types_test.cpp)
+add_executable(mms_tests order_book_test.cpp types_test.cpp)
 target_link_libraries(mms_tests PRIVATE mms::engine mms_build_flags Catch2::Catch2WithMain)
 catch_discover_tests(mms_tests)
