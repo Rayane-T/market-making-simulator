@@ -1,10 +1,14 @@
 # Can a simple strategy make a market in a crypto future?
 
-**In this simulator, only by quoting far from the price, and that is where the
-simulator is too optimistic.** Close to the price, resting orders lose to informed
-traders, in the simulator and in the real data alike. Skewing quotes against inventory
-cuts risk by more than ten times. My order flow forecast works as a forecast, but adds
-nothing measurable at the settings that make money.
+**My simulator said yes. Real data said no.** I built a simulated market, fitted it to
+three days of real trading, and tuned four strategies in it. Three of them made money there.
+On 56 real days that neither the simulator nor the strategies had seen, all of them lost.
+
+![Profit of each strategy in the simulator and on real days](figures/headline.png)
+
+The simulator agrees with real data close to the price, where informed traders beat resting
+orders. It is too generous far from the price, and that is where tuning sent the
+strategies.
 
 ## The market
 
@@ -70,7 +74,7 @@ Each strategy chose from 24 settings on 40 simulated hours, by mean profit over 
 deviation. Settings with fewer than 10 fills an hour were left out. The results below use
 400 other hours. Every strategy faced the same 400 fair values and traders.
 
-## Results
+## Results in the simulator
 
 USDT per hour, with 95% confidence intervals. Adverse selection is how far the mid moves
 against a fill in the next 10 seconds. Inventory is every move after that.
@@ -117,12 +121,75 @@ stays positive, at 0.14 ± 0.05 USDT an hour. Tuned again with fees included,
 Avellaneda-Stoikov with margin and the order flow strategy pick the same settings and
 make 0.22 ± 0.11 and 0.23 ± 0.11. The difference is 0.00 ± 0.07.
 
-## Where it fails
+## Results on real days
+
+The replay runs the same strategies on recorded quotes and trades, with the same 50 ms
+delay. The data does not show the queue, so I ran each strategy twice. **Last in the queue**
+fills an order only when the market goes through its price. **First in the queue** also
+fills it when the market trades at its price. The truth lies in between.
+
+I first kept the settings that were best in the simulator. The 56 days are all of February
+and March 2024, without the three days of the fit and 31 March, which has no quotes. Profit
+is in USDT per hour before fees, and the intervals treat each day as one observation.
+
+| | Simulator | Real days, first in the queue | Real days, last in the queue |
+| --- | ---: | ---: | ---: |
+| Fixed spread | -2.26 ± 0.92 | -1.46 ± 0.90 | -1.63 ± 0.89 |
+| Avellaneda-Stoikov | 0.14 ± 0.04 | -0.31 ± 0.15 | -0.34 ± 0.16 |
+| Avellaneda-Stoikov with margin | 0.38 ± 0.06 | -0.25 ± 0.15 | -0.34 ± 0.16 |
+| Order flow | 0.46 ± 0.06 | -0.17 ± 0.11 | -0.22 ± 0.12 |
+
+**Tuning on real data does not rescue them.** I gave every strategy a second chance: it
+measured volatility, fill rates and its forecast on ten real days in February, and chose
+again from its 24 settings there. Of the 84 settings that filled at least 10 orders an hour,
+none made money when last in the queue. When first in the queue, 14 did. The settings chosen
+on those days then all lost in March, on 27 days they had not seen. The best was order flow,
+at -0.47 ± 0.32 last in the queue and -0.45 ± 0.47 first in the queue.
+
+This is a result about these simple strategies on this market. Real market makers use faster
+connections, prices from other markets and lower fees.
+
+**A better model of the simulator is not a better model of the market.** I also built a
+[particle filter](particle-filter.md) that estimates the hidden fair value from the public
+book and trades. In the simulator it explains 1.0% of 5-second price moves, against 0.6% for
+the order flow forecast, and adds a little profit. On the 56 real days it explains -3.4%,
+which is worse than predicting no move, and it does not change the losses. It learned the
+rules of my simulator, and the real market does not follow them.
+
+## Drawdown
+
+Average profit hides how bad it can get, so I also measured the largest fall from an earlier
+high. In the simulator, a run is one hour. On real days it is a full day, shown with orders
+last in the queue. All figures are in USDT before fees, for the settings of the table above.
+
+| | Simulator, average hour | Simulator, 1 hour in 20 | Real, average day | Real, 1 day in 20 |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed spread | 12.4 | 24.8 | 71.0 | 172.0 |
+| Avellaneda-Stoikov | 0.4 | 1.1 | 9.4 | 43.4 |
+| Avellaneda-Stoikov with margin | 0.6 | 1.1 | 10.4 | 39.6 |
+| Order flow | 0.5 | 1.1 | 8.1 | 31.8 |
+
+**Risk aversion is the lever.** Here the margin stays at 8 ticks and only the risk aversion of
+Avellaneda-Stoikov changes, on the 56 real days, last in the queue:
+
+| Risk aversion | Profit per hour | Average daily drawdown | Average inventory in QNT | Fills per hour |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.001 | -0.32 ± 0.31 | 29.6 | 2.5 | 25 |
+| 0.003 | -0.21 ± 0.18 | 16.0 | 1.2 | 25 |
+| 0.01 | -0.23 ± 0.13 | 10.6 | 0.6 | 23 |
+| 0.03 | -0.20 ± 0.11 | 7.8 | 0.3 | 17 |
+| 0.1 | -0.05 ± 0.04 | 3.2 | 0.1 | 5 |
+
+Up to 0.01, the drawdown falls by almost two thirds with nearly the same number of fills. The
+strategy sheds inventory faster, and the average profit does not clearly change. Beyond that
+it also trades less. Inventory control limits the damage, but it does not create an edge.
+
+## Where the simulator fails
 
 **The profits come from where the simulator is least reliable.** With no inventory, the
 tuned order flow strategy quotes about 18 ticks from the mid, and it earns about 4 ticks
 per lot before fees. At 12 ticks the simulator already overstates what a fill is worth by
-about 7. I do not think these profits would survive on the real market.
+about 7. That is more than the whole profit, and the replay confirms it.
 
 **It breaks when the market changes.** Each strategy kept its settings while I changed
 the market, over 100 hours each:
@@ -139,14 +206,21 @@ may be the reason.
 **The other market makers do not fight back.** They never react to the strategy's quotes.
 Real competitors would.
 
-**There is only one market and one week.** Binance stopped publishing best quotes for
+**It was fitted to three volatile days.** Volatility on the real tuning days in February was
+about half the simulator's.
+
+**There is only one market and two months.** Binance stopped publishing best quotes for
 futures in March 2024, so newer days need another source.
+
+**Large orders are priced badly too.** The [execution study](execution.md) finds that the
+simulated book is far too thin, and that prices recover too fully after a large order.
 
 ## What I would do next
 
-1. Replay the strategies on recorded quotes and trades instead of simulated ones.
-2. Make the simulated price come back less after large orders, and keep order flow in one
-   direction for longer.
+1. Let trades move the fair value itself, and make the simulated book deeper. Both this note
+   and the execution study point there.
+2. Give the strategies prices from a larger market, such as Bitcoin, which other market
+   makers can see.
 3. Let volatility change over time, and let the strategy adapt its width to it.
 
 ## Reproduce it
@@ -157,11 +231,16 @@ python research/calibrate.py
 python research/evaluate.py tune
 python research/evaluate.py compare
 python research/evaluate.py ablate
+python research/evaluate.py risk
 python research/evaluate.py stress
+python research/replay_days.py transfer
+python research/replay_days.py tune
+for step in fit predict tune compare days; do python research/filter.py $step; done
+python research/execution.py
 python research/figures.py
 ```
 
-This takes about 50 minutes on 4 cores. The numbers are in `research/results`.
+This takes about four hours on 4 cores. The numbers are in `research/results`.
 
 ## Sources
 

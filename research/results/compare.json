@@ -11,6 +11,9 @@
     "volume": 1288.695,
     "fills": 141.1725,
     "mean absolute inventory": 48.10236361111115,
+    "drawdown": 12434.11625,
+    "drawdown, 95th percentile": 24828.399999999998,
+    "mean of the worst runs": -23424.45,
     "after fees": -5886.774228921057,
     "after fees error": 911.4643158418617,
     "break-even fee in basis points": -1.2466726192967792
@@ -25,6 +28,9 @@
     "volume": 143.38,
     "fills": 15.545,
     "mean absolute inventory": 0.6453728472222221,
+    "drawdown": 350.135,
+    "drawdown, 95th percentile": 1047.3999999999992,
+    "mean of the worst runs": -775.45,
     "after fees": -259.3400910021,
     "after fees error": 58.38846742426041,
     "break-even fee in basis points": 0.714440018178616
@@ -39,6 +45,9 @@
     "volume": 204.8725,
     "fills": 22.18,
     "mean absolute inventory": 1.729950694444444,
+    "drawdown": 551.92125,
+    "drawdown, 95th percentile": 1116.9749999999995,
+    "mean of the worst runs": -858.925,
     "after fees": -200.8428506203985,
     "after fees error": 56.19766146114964,
     "break-even fee in basis points": 1.3032387786860018
@@ -53,6 +62,9 @@
     "volume": 112.1825,
     "fills": 12.2775,
     "mean absolute inventory": 1.4370243055555563,
+    "drawdown": 490.45375,
+    "drawdown, 95th percentile": 1049.6999999999985,
+    "mean of the worst runs": -761.65,
     "after fees": 143.356090636992,
     "after fees error": 52.45528551621327,
     "break-even fee in basis points": 2.908243497029621
@@ -1699,6 +1711,9 @@
     "volume": 212.6025,
     "fills": 23.08,
     "mean absolute inventory": 27.196647986111117,
+    "drawdown": 6201.30625,
+    "drawdown, 95th percentile": 14448.499999999989,
+    "mean of the worst runs": -13013.825,
     "after fees": 359.3901978107198,
     "after fees error": 593.7547027298832,
     "break-even fee in basis points": 3.201459463704728
@@ -1713,6 +1728,9 @@
     "volume": 143.38,
     "fills": 15.545,
     "mean absolute inventory": 0.6453728472222221,
+    "drawdown": 350.135,
+    "drawdown, 95th percentile": 1047.3999999999992,
+    "mean of the worst runs": -775.45,
     "after fees": -259.3400910021,
     "after fees error": 58.38846742426041,
     "break-even fee in basis points": 0.714440018178616
@@ -1727,6 +1745,9 @@
     "volume": 144.3125,
     "fills": 15.67,
     "mean absolute inventory": 4.653163124999999,
+    "drawdown": 1242.05375,
+    "drawdown, 95th percentile": 2316.6999999999994,
+    "mean of the worst runs": -1788.1,
     "after fees": 222.07338637979103,
     "after fees error": 113.3955319284275,
     "break-even fee in basis points": 3.0937141398779042
@@ -1741,6 +1762,9 @@
     "volume": 133.8775,
     "fills": 14.5075,
     "mean absolute inventory": 4.3480247222222195,
+    "drawdown": 1194.6725,
+    "drawdown, 95th percentile": 2233.5999999999995,
+    "mean of the worst runs": -1698.925,
     "after fees": 226.12586401514403,
     "after fees error": 109.15130522830466,
     "break-even fee in basis points": 3.200477175838632
@@ -3386,6 +3410,9 @@
    "volume": 115.75,
    "fills": 12.54,
    "mean absolute inventory": 1.4760813888888895,
+   "drawdown": 492.92,
+   "drawdown, 95th percentile": 1093.1749999999997,
+   "mean of the worst runs": -546.2,
    "after fees": 142.70851952159938,
    "after fees error": 98.49612869860508,
    "break-even fee in basis points": 2.8762744784175136
@@ -3400,6 +3427,9 @@
    "volume": 115.75,
    "fills": 12.54,
    "mean absolute inventory": 1.4760813888888895,
+   "drawdown": 492.92,
+   "drawdown, 95th percentile": 1093.1749999999997,
+   "mean of the worst runs": -546.2,
    "after fees": 142.70851952159938,
    "after fees error": 98.49612869860508,
    "break-even fee in basis points": 2.8762744784175136
@@ -3414,6 +3444,9 @@
    "volume": 115.75,
    "fills": 12.54,
    "mean absolute inventory": 1.4760813888888895,
+   "drawdown": 492.92,
+   "drawdown, 95th percentile": 1093.1749999999997,
+   "mean of the worst runs": -546.2,
    "after fees": 142.70851952159938,
    "after fees error": 98.49612869860508,
    "break-even fee in basis points": 2.8762744784175136

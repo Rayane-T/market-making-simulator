@@ -55,6 +55,33 @@ def save(figure, name: str) -> None:
     plt.close(figure)
 
 
+def headline() -> None:
+    """Profit in the simulator next to profit on real days, with the same settings."""
+    simulated = read("compare")["tuned before fees"]["strategies"]
+    real = read("replay_transfer")["strategies"]
+    # The fixed spread loses so much in both that it would hide the others.
+    names = [name for name in real["strict"] if name != "fixed spread"]
+    series = (
+        ("Simulator", BLUE, simulated),
+        ("Real days, if first in the queue", AQUA, real["touch"]),
+        ("Real days, if last in the queue", ORANGE, real["strict"]),
+    )
+    figure, axis = plt.subplots(figsize=(7.5, 0.75 * len(names) + 0.9))
+    for i, (label, color, rows) in enumerate(series):
+        y = np.arange(len(names)) + (i - 1) * 0.2
+        x = [rows[name]["total"] * USDT for name in names]
+        error = [rows[name]["error"] * USDT for name in names]
+        axis.errorbar(x, y, xerr=error, fmt="o", ms=7, lw=1.8, color=color, label=label)
+    axis.axvline(0, color=MUTED, lw=1)
+    axis.set_yticks(range(len(names)), [n[0].upper() + n[1:] for n in names])
+    axis.set_ylim(len(names) - 0.5, -0.5)
+    axis.grid(axis="x")
+    axis.tick_params(length=0)
+    axis.set_xlabel("USDT per hour before fees, with 95% confidence intervals")
+    figure.legend(loc="lower center", ncols=3, bbox_to_anchor=(0.45, 0.9))
+    save(figure, "headline")
+
+
 def calibration() -> None:
     report = read("calibration")
     # These are too close to zero on real days for a ratio to mean anything.
@@ -147,6 +174,7 @@ def stress() -> None:
 
 
 if __name__ == "__main__":
+    headline()
     calibration()
     resting()
     width()
