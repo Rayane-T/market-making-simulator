@@ -40,11 +40,14 @@ one call and returns the events as an array. See `help(mms.OrderBook.process)`.
 ## Simulate a market
 
 ```python
+import json
+from pathlib import Path
+
 from mms.sim.accounting import split_profit
 from mms.sim.market import MarketParams, simulate
 from mms.sim.strategies import FixedSpread
 
-params = MarketParams(...)  # See the comments on each field.
+params = MarketParams(**json.loads(Path("research/results/market.json").read_text()))
 result = simulate(params, seed=1, duration=3600, strategy=FixedSpread(half_spread=2))
 split_profit(result)
 # Profit(spread=..., adverse_selection=..., inventory=..., total=..., ...)
@@ -57,6 +60,18 @@ public information, and has a delay of its own.
 
 The same seed gives every strategy the same fair value and the same traders, so
 results can be compared pair by pair.
+
+## Calibrate to real data
+
+```sh
+pip install '.[research]'
+python research/calibrate.py
+```
+
+This downloads five days of QNTUSDT futures data (about 40 MB) from Binance's
+public archive, which needs no account. It fits the simulated market to three of the
+days and compares it with the other two. The results are in `research/results`. Use
+`--check` to compare without fitting again.
 
 ## Benchmark
 
