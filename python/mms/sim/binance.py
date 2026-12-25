@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from .moments import Tape
+from .replay import Recording
 
 # The storage behind https://data.binance.vision.
 ARCHIVE = os.environ.get(
@@ -139,4 +140,32 @@ def load(symbol: str, day: str, folder: Path, tick: float, lot: float, step: flo
         trade_size=(orders["size"].to_numpy() / lot)[known],
         trade_last_price=np.rint(last_price)[known],
         trade_mid=((bid + ask) / 2)[before],
+    )
+
+
+def load_recording(symbol: str, day: str, folder: Path, tick: float, lot: float) -> Recording:
+    """One day with every quote and trade, for a replay."""
+    quotes = _read(
+        folder,
+        f"{symbol}-bookTicker-{day}",
+        ["best_bid_price", "best_bid_qty", "best_ask_price", "best_ask_qty", "transaction_time"],
+    ).sort_values("transaction_time", kind="stable")
+    # Rows of one arriving order come next to each other, in the order they traded.
+    trades = _read(
+        folder,
+        f"{symbol}-aggTrades-{day}",
+        ["agg_trade_id", "price", "quantity", "transact_time", "is_buyer_maker"],
+    ).sort_values(["transact_time", "is_buyer_maker", "agg_trade_id"])
+    start = quotes["transaction_time"].iloc[0]
+    trades = trades[trades["transact_time"] > start]
+    return Recording(
+        quote_time=quotes["transaction_time"].to_numpy() - start,
+        bid=np.rint(quotes["best_bid_price"].to_numpy() / tick),
+        ask=np.rint(quotes["best_ask_price"].to_numpy() / tick),
+        bid_size=quotes["best_bid_qty"].to_numpy() / lot,
+        ask_size=quotes["best_ask_qty"].to_numpy() / lot,
+        trade_time=trades["transact_time"].to_numpy() - start,
+        trade_side=np.where(trades["is_buyer_maker"], -1.0, 1.0),
+        trade_price=np.rint(trades["price"].to_numpy() / tick),
+        trade_size=trades["quantity"].to_numpy() / lot,
     )
