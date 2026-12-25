@@ -1,6 +1,8 @@
 # market-making-simulator
 
-A market-making simulator built around a C++20 matching engine.
+A market-making simulator built around a C++20 matching engine, calibrated to real
+crypto futures data. The [research note](research/README.md) compares four quoting
+strategies and explains where the simulator can and cannot be trusted.
 
 ## Build and test
 
