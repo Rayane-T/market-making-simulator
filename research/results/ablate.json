@@ -1,0 +1,186 @@
+[
+ {
+  "risk_aversion": 0.01,
+  "margin": 0.0,
+  "without": {
+   "spread": 5086.415,
+   "adverse selection": -10275.91,
+   "inventory": -4.3925,
+   "total": -5193.8875,
+   "error": 114.42809533703043,
+   "deviation": 1167.6336258880656,
+   "volume": 2581.2825,
+   "fills": 280.2725,
+   "mean absolute inventory": 3.5235368750000005,
+   "after fees": -12457.526817671596,
+   "after fees error": 155.04432154390344,
+   "break-even fee in basis points": -1.4301061142625495
+  },
+  "with": {
+   "spread": 4562.08375,
+   "adverse selection": -9092.96125,
+   "inventory": -26.24375,
+   "total": -4557.12125,
+   "error": 104.90209615074785,
+   "deviation": 1070.4295525586515,
+   "volume": 2301.4525,
+   "fills": 249.3875,
+   "mean absolute inventory": 3.3093959027777786,
+   "after fees": -11033.328665016987,
+   "after fees error": 144.22391491056067,
+   "break-even fee in basis points": -1.4073425874016876
+  },
+  "difference": {
+   "spread": {
+    "mean": -524.33125,
+    "error": 33.47662417245133
+   },
+   "adverse selection": {
+    "mean": 1182.94875,
+    "error": 90.8768128708909
+   },
+   "total": {
+    "mean": 636.76625,
+    "error": 67.24293557587367
+   }
+  }
+ },
+ {
+  "risk_aversion": 0.03,
+  "margin": 4.0,
+  "without": {
+   "spread": 1723.2675,
+   "adverse selection": -1576.07125,
+   "inventory": -23.4925,
+   "total": 123.70375,
+   "error": 54.886838640664664,
+   "deviation": 560.0697820475986,
+   "volume": 354.1225,
+   "fills": 38.3225,
+   "mean absolute inventory": 1.9480701388888895,
+   "after fees": -872.7846677815328,
+   "after fees error": 65.04917224262492,
+   "break-even fee in basis points": 0.24827935336248025
+  },
+  "with": {
+   "spread": 1585.18625,
+   "adverse selection": -1436.47875,
+   "inventory": -8.53,
+   "total": 140.1775,
+   "error": 54.22976543510807,
+   "deviation": 553.3649534194701,
+   "volume": 325.1225,
+   "fills": 35.1625,
+   "mean absolute inventory": 1.8849326388888885,
+   "after fees": -774.7059248323006,
+   "after fees error": 61.207350814245565,
+   "break-even fee in basis points": 0.30643794869427154
+  },
+  "difference": {
+   "spread": {
+    "mean": -138.08125,
+    "error": 34.98946838995447
+   },
+   "adverse selection": {
+    "mean": 139.5925,
+    "error": 55.70969347198593
+   },
+   "total": {
+    "mean": 16.47375,
+    "error": 49.279191711096395
+   }
+  }
+ },
+ {
+  "risk_aversion": 0.03,
+  "margin": 6.0,
+  "without": {
+   "spread": 1291.74125,
+   "adverse selection": -884.46125,
+   "inventory": -31.61875,
+   "total": 375.66125,
+   "error": 55.82359823293976,
+   "deviation": 569.6285533973445,
+   "volume": 204.8725,
+   "fills": 22.18,
+   "mean absolute inventory": 1.729950694444444,
+   "after fees": -200.8428506203985,
+   "after fees error": 56.19766146114964,
+   "break-even fee in basis points": 1.3032387786860018
+  },
+  "with": {
+   "spread": 1206.125,
+   "adverse selection": -775.1475,
+   "inventory": -34.3525,
+   "total": 396.625,
+   "error": 54.805374975709,
+   "deviation": 559.2385201602959,
+   "volume": 191.4,
+   "fills": 20.6625,
+   "mean absolute inventory": 1.608700138888889,
+   "after fees": -141.96795346493195,
+   "after fees error": 52.92196525531064,
+   "break-even fee in basis points": 1.4728191204448218
+  },
+  "difference": {
+   "spread": {
+    "mean": -85.61625,
+    "error": 30.202318342664075
+   },
+   "adverse selection": {
+    "mean": 109.31375,
+    "error": 46.08294740506067
+   },
+   "total": {
+    "mean": 20.96375,
+    "error": 48.20401964163644
+   }
+  }
+ },
+ {
+  "risk_aversion": 0.03,
+  "margin": 8.0,
+  "without": {
+   "spread": 959.3,
+   "adverse selection": -475.1575,
+   "inventory": -34.62,
+   "total": 449.5225,
+   "error": 59.52229545572627,
+   "deviation": 607.3703617931252,
+   "volume": 121.7775,
+   "fills": 13.2875,
+   "mean absolute inventory": 1.544086527777777,
+   "after fees": 106.84484383189262,
+   "after fees error": 56.106378072449075,
+   "break-even fee in basis points": 2.6235880391307322
+  },
+  "with": {
+   "spread": 895.2525,
+   "adverse selection": -422.2425,
+   "inventory": -13.97625,
+   "total": 459.03375,
+   "error": 56.158637711816525,
+   "deviation": 573.0473235899645,
+   "volume": 112.1825,
+   "fills": 12.2775,
+   "mean absolute inventory": 1.4370243055555563,
+   "after fees": 143.356090636992,
+   "after fees error": 52.45528551621327,
+   "break-even fee in basis points": 2.908243497029621
+  },
+  "difference": {
+   "spread": {
+    "mean": -64.0475,
+    "error": 23.92783867035553
+   },
+   "adverse selection": {
+    "mean": 52.915,
+    "error": 29.918436072070953
+   },
+   "total": {
+    "mean": 9.51125,
+    "error": 42.179966783434324
+   }
+  }
+ }
+]
